@@ -1,0 +1,12 @@
+{
+  "platforms": ["xhs", "douyin"],
+  "title": "请替换成你的标题",
+  "body": "请替换成适合对应平台的发布文案。",
+  "tags": ["示例", "效率工具"],
+  "account_keys": {
+    "xhs": "xhs_main",
+    "douyin": "douyin_main"
+  },
+  "cover": "media/cover.png",
+  "schedule_at": null
+}

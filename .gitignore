@@ -1,0 +1,48 @@
+.DS_Store
+.idea/
+.vscode/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local configuration and secrets
+config.yaml
+config.local.yaml
+.env
+.env.*
+!.env.example
+
+# Login sessions, cookies and runtime state (treat as passwords)
+storage/
+browser-data/
+profiles/
+**/Cookies
+**/Login Data
+**/Local Storage/
+**/IndexedDB/
+
+# User content and generated output
+inbox/*
+!inbox/.gitkeep
+content/*
+!content/example/
+outbox/
+logs/
+screenshots/
+*.db
+*.sqlite*
+*.log
+
+# Media should not be committed by default
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.heic
+*.wav
+*.mp3

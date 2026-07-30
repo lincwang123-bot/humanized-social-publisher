@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>内容库分发 · 小红书 / 抖音 / 视频号</title>
+  <style>
+    :root {
+      --bg:#070b12; --panel:#0f1622; --panel2:#141e2e; --border:#243044;
+      --text:#e8eef8; --muted:#8b9bb4; --accent:#5eead4; --accent2:#38bdf8;
+      --warn:#fbbf24; --danger:#f87171; --ok:#4ade80;
+      --xhs:#ff2442; --douyin:#25f4ee; --channels:#07c160;
+      --radius:16px;
+      --font:"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:var(--font);color:var(--text);min-height:100vh;background:
+      radial-gradient(900px 480px at 0% -10%,rgba(255,36,66,.12),transparent 50%),
+      radial-gradient(800px 420px at 100% 0%,rgba(7,193,96,.1),transparent 48%),
+      var(--bg)}
+    header{padding:20px 28px 8px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+    h1{font-size:1.25rem;margin:0}
+    h1 .g{background:linear-gradient(90deg,var(--xhs),var(--douyin),var(--channels));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .sub{color:var(--muted);font-size:.9rem;margin-top:6px;line-height:1.5}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--border);color:var(--muted);font-size:.82rem}
+    .badge i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+    .badge.busy i{background:var(--accent2);box-shadow:0 0 10px var(--accent2)}
+    .badge.warn i{background:var(--warn)}
+    .plats{display:flex;gap:8px;flex-wrap:wrap;padding:0 28px 8px}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.25);font-size:.84rem;font-weight:600}
+    .chip .d{width:10px;height:10px;border-radius:50%}
+    .chip.xhs .d{background:var(--xhs)} .chip.douyin .d{background:var(--douyin)} .chip.channels .d{background:var(--channels)}
+    .chip .c{color:var(--muted);font-weight:500;font-size:.78rem}
+    main{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;padding:8px 28px 36px}
+    @media(max-width:1040px){main{grid-template-columns:1fr}}
+    .stack{display:flex;flex-direction:column;gap:16px}
+    .card{background:linear-gradient(165deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.28)}
+    .card h2{margin:0 0 12px;font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+    .path{font-family:var(--mono);font-size:.78rem;color:var(--accent);word-break:break-all;background:#0a1018;border-radius:10px;padding:10px 12px;border:1px solid var(--border);margin-bottom:12px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+    .field{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+    button{appearance:none;border:1px solid var(--border);background:#1a2433;color:var(--text);border-radius:11px;padding:9px 14px;cursor:pointer;font-size:.88rem;font-family:inherit}
+    button:hover{border-color:var(--accent2)}
+    button.primary{background:linear-gradient(135deg,#0f766e,#0369a1);border-color:transparent;font-weight:650}
+    button.success{background:linear-gradient(135deg,#166534,#15803d);border-color:transparent;font-weight:650}
+    button.danger{background:#3f1d1d;border-color:#7f1d1d;color:#fecaca}
+    button.ghost{background:transparent}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    input[type=text],input[type=date],input[type=time],input[type=datetime-local],select{
+      background:#0a1018;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 11px;font-size:.88rem;font-family:inherit}
+    input.path-input{flex:1;min-width:240px;font-family:var(--mono);font-size:.82rem}
+    .hint{font-size:.8rem;color:var(--muted);line-height:1.55;border-left:3px solid var(--accent);padding-left:10px;margin:8px 0 12px}
+    .plat-toggles{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
+    .plat-tog{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.22);cursor:pointer;font-size:.86rem;font-weight:600}
+    .plat-tog.on.xhs{border-color:rgba(255,36,66,.55);background:rgba(255,36,66,.1)}
+    .plat-tog.on.douyin{border-color:rgba(37,244,238,.45);background:rgba(37,244,238,.08)}
+    .plat-tog.on.channels{border-color:rgba(7,193,96,.5);background:rgba(7,193,96,.1)}
+    label.chk{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;color:var(--muted);line-height:1.4}
+    .item{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:rgba(0,0,0,.2)}
+    .item.bad{opacity:.75;border-color:#5b2a2a}
+    .item h3{margin:0 0 6px;font-size:.95rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .meta{color:var(--muted);font-size:.8rem;line-height:1.55}
+    .pill{display:inline-flex;font-size:.72rem;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);font-weight:600}
+    .pill.xhs{color:#ff8a9a;border-color:rgba(255,36,66,.35);background:rgba(255,36,66,.08)}
+    .pill.douyin{color:#7ef9f4;border-color:rgba(37,244,238,.3);background:rgba(37,244,238,.08)}
+    .pill.channels{color:#6ee7a8;border-color:rgba(7,193,96,.35);background:rgba(7,193,96,.08)}
+    .pill.ok{color:var(--ok)} .pill.bad{color:var(--danger)}
+    .tags span{display:inline-block;background:#0f172a;border:1px solid var(--border);border-radius:6px;padding:2px 7px;margin:3px 4px 0 0;font-size:.74rem;color:var(--accent2)}
+    table{width:100%;border-collapse:collapse;font-size:.82rem}
+    th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+    th{color:var(--muted);font-weight:500}
+    .st-queued{color:var(--accent2)} .st-scheduled{color:var(--warn)} .st-running{color:var(--accent)}
+    .st-done{color:var(--ok)} .st-failed,.st-cancelled{color:var(--danger)}
+    .plan-box{background:#0a1018;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-family:var(--mono);font-size:.78rem;max-height:220px;overflow:auto;color:var(--muted);margin-top:8px}
+    .plan-box .when{color:var(--warn)} .plan-box .ok{color:var(--ok)}
+    .safety{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.8rem;color:var(--muted)}
+    .safety b{color:var(--text);font-weight:550}
+    footer{padding:0 28px 28px;color:var(--muted);font-size:.75rem;line-height:1.5}
+    .toast{position:fixed;right:18px;bottom:18px;z-index:50;background:#122033;border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:12px;max-width:min(440px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.4);font-size:.88rem;display:none}
+    .toast.show{display:block}
+    .sum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+    .sum .box{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-width:110px}
+    .sum .box b{display:block;font-size:1.15rem;color:var(--text);margin-top:2px}
+    .sum .box span{font-size:.75rem;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>内容库分发 · <span class="g">多账号安全队列</span></h1>
+      <div class="sub">直接认你的目录：日期 / 平台 / 时分-期数-标题 → 按包内发布时间依次填表（默认不自动点发布）</div>
+    </div>
+    <div class="badge" id="schedBadge"><i></i><span id="schedText">连接中…</span></div>
+  </header>
+
+  <div class="plats">
+    <div class="chip xhs"><span class="d"></span>小红书 <span class="c" id="cnt-xhs">今日 -</span></div>
+    <div class="chip douyin"><span class="d"></span>抖音 <span class="c" id="cnt-douyin">今日 -</span></div>
+    <div class="chip channels"><span class="d"></span>视频号 <span class="c" id="cnt-channels">今日 -</span></div>
+  </div>
+
+  <main>
+    <section class="stack">
+      <div class="card">
+        <h2>内容库路径</h2>
+        <div class="hint">
+          支持标准发布包 <code>post.json + media/</code>，也可扫描按日期整理的内容库。<br>
+          读取：<code>成片.mp4</code>、<code>发布文案.md</code>、<code>内容信息.json</code>、<code>发布时间.txt</code>
+        </div>
+        <div class="row">
+          <input class="path-input" id="libPath" type="text" placeholder="选择你的本地内容库目录" />
+          <button class="primary" onclick="scanLibrary()">扫描内容库</button>
+        </div>
+        <div class="path" id="libRoot">未扫描</div>
+        <div class="sum" id="sumBox"></div>
+
+        <div class="plat-toggles" id="platToggles">
+          <label class="plat-tog on xhs"><input type="checkbox" value="xhs" checked /> 小红书</label>
+          <label class="plat-tog on douyin"><input type="checkbox" value="douyin" checked /> 抖音</label>
+          <label class="plat-tog on channels"><input type="checkbox" value="channels" checked /> 视频号</label>
+        </div>
+        <div class="row" id="douyinAccountRow">
+          <label class="field">
+            <span>目标抖音账号（双账号时必须选择）</span>
+            <select id="douyinAccount">
+              <option value="">加载账号配置…</option>
+            </select>
+          </label>
+          <div class="meta" id="douyinAccountHint"></div>
+        </div>
+        <div class="row">
+          <label class="field"><span>日期从</span><input type="date" id="dateFrom" /></label>
+          <label class="field"><span>日期到</span><input type="date" id="dateTo" /></label>
+          <label class="chk" style="margin-top:14px"><input type="checkbox" id="onlyReady" checked /> 只排可发（有成片/素材）</label>
+        </div>
+        <label class="chk" style="margin:8px 0 12px">
+          <input type="checkbox" id="autoPublish" />
+          <span>自动点「发布/发表」（有封号风险；默认不勾=只上传填表）</span>
+        </label>
+        <div class="row">
+          <button class="success" onclick="scheduleLibrary()">按包内日期时间排期入队</button>
+          <button onclick="importLibrary()">仅导入到 inbox</button>
+          <button class="ghost" onclick="scanLibrary()">刷新列表</button>
+        </div>
+        <div class="plan-box" id="planPreview">排期结果会出现在这里…</div>
+      </div>
+
+      <div class="card">
+        <h2>内容库条目 <span id="itemCount" style="text-transform:none;letter-spacing:0;font-weight:500"></span></h2>
+        <div id="itemList"><div class="meta">点「扫描内容库」加载</div></div>
+      </div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <h2>发布安全策略</h2>
+        <div class="safety" id="safetyBox">加载中…</div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin:0 0 10px">
+          <h2 style="margin:0">任务队列</h2>
+          <button class="ghost" onclick="loadJobs()">刷新</button>
+        </div>
+        <div style="overflow:auto">
+          <table>
+            <thead><tr><th>ID</th><th>包</th><th>平台 / 账号</th><th>状态</th><th>定时</th><th>自动</th><th></th></tr></thead>
+            <tbody id="jobBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Inbox（物化后的标准包）</h2>
+        <div class="path" id="inboxPath">-</div>
+        <div class="row">
+          <button onclick="loadPackages()">刷新 inbox</button>
+        </div>
+        <div id="pkgList" class="meta">导入/排期后会出现在这里</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    本地面板 · 127.0.0.1 · 多账号请使用各自独立的 <code>account_key</code> 和 <code>profile_dir</code> ·
+    账号与内容路由由本地 <code>config.yaml</code> 和发布包共同决定。每个账号必须使用独立浏览器档案。
+  </footer>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PLAT_LABEL = { xhs:'小红书', douyin:'抖音', channels:'视频号' };
+    let libraryItems = [];
+    let accountMap = {};
+
+    function toast(msg, ms=3500){
+      const el=document.getElementById('toast');
+      el.textContent=msg; el.classList.add('show');
+      clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'), ms);
+    }
+    async function j(url, opt){
+      const r=await fetch(url,opt);
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(data.detail || JSON.stringify(data) || r.statusText);
+      return data;
+    }
+    function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function selectedPlatforms(){return [...document.querySelectorAll('#platToggles input:checked')].map(i=>i.value);}
+    function selectedDouyinAccount(){
+      return document.getElementById('douyinAccount').value||null;
+    }
+    document.querySelectorAll('#platToggles .plat-tog').forEach(lab=>{
+      const inp=lab.querySelector('input');
+      const sync=()=>lab.classList.toggle('on', inp.checked);
+      inp.addEventListener('change', sync); sync();
+    });
+
+    async function loadHealth(){
+      const h=await j('/api/health');
+      document.getElementById('inboxPath').textContent=h.inbox;
+      if(h.library && !document.getElementById('libPath').value){
+        document.getElementById('libPath').value=h.library;
+        document.getElementById('libRoot').textContent=h.library;
+      }
+      const s=h.scheduler||{};
+      const badge=document.getElementById('schedBadge');
+      const text=document.getElementById('schedText');
+      badge.className='badge'+(s.busy?' busy':(s.alive?'':' warn'));
+      text.textContent=s.busy?('执行中 · '+(s.message||'')):(s.alive?('调度 · '+(s.message||'idle')):'调度未运行');
+      const tc=h.today_counts||{};
+      ['xhs','douyin','channels'].forEach(p=>{
+        const el=document.getElementById('cnt-'+p); if(el) el.textContent='今日 '+(tc[p]??0)+' 条';
+      });
+      const accounts=h.accounts||[];
+      accountMap=Object.fromEntries(accounts.map(a=>[a.key,a]));
+      const dy=accounts.filter(a=>a.platform==='douyin');
+      const select=document.getElementById('douyinAccount');
+      const previous=select.value;
+      select.innerHTML='<option value="">请选择目标抖音账号</option>'
+        +dy.map(a=>`<option value="${esc(a.key)}">${esc(a.label)} · 今日 ${(h.today_counts_by_account||{})[a.key]??0} 条${a.identity_configured?'':' · 待配置身份'}</option>`).join('');
+      if(previous && accountMap[previous]) select.value=previous;
+      else if(dy.length===1) select.value=dy[0].key;
+      document.getElementById('douyinAccountHint').textContent=
+        dy.length>1?'两个账号使用独立浏览器档案，任务串行执行，不在同一网页里退出重登。':'';
+      const safety=h.safety||{}, human=h.human||{};
+      document.getElementById('safetyBox').innerHTML=`
+        <div>每日上限 <b>${safety.max_posts_per_account_per_day??safety.max_posts_per_day??'-'}</b> 条/账号</div>
+        <div>同账号间隔 <b>${safety.min_interval_minutes??'-'} 分钟</b></div>
+        <div>抖音账号切换 <b>${safety.min_interval_between_accounts_minutes??'-'} 分钟</b></div>
+        <div>身份校验 <b>${safety.require_account_identity_match_for_auto?'自动发布必需':'未强制'}</b></div>
+        <div>静默时段 <b>${safety.quiet_hours_start}:00–${safety.quiet_hours_end}:00</b></div>
+        <div>任务间冷却 <b>${(human.between_jobs_sec||[]).join('~')} 秒</b></div>
+        <div>打字模式 <b>${human.text_input_mode||'-'}</b></div>
+        <div>浏览器 <b>${h.browser_mode||'-'}</b></div>`;
+    }
+
+    function renderSummary(sum){
+      const box=document.getElementById('sumBox');
+      if(!sum){ box.innerHTML=''; return; }
+      const by=sum.by_platform||{};
+      let html=`
+        <div class="box"><span>总条目</span><b>${sum.count||0}</b></div>
+        <div class="box"><span>可发</span><b style="color:var(--ok)">${sum.ready||0}</b></div>
+        <div class="box"><span>缺素材</span><b style="color:var(--danger)">${sum.missing||0}</b></div>`;
+      for(const [k,v] of Object.entries(by)){
+        html+=`<div class="box"><span>${esc(v.label||k)}</span><b>${v.ready||0}/${v.total||0}</b></div>`;
+      }
+      box.innerHTML=html;
+    }
+
+    function renderItems(items){
+      libraryItems=items||[];
+      document.getElementById('itemCount').textContent=libraryItems.length?`· ${libraryItems.length}`:'';
+      const box=document.getElementById('itemList');
+      if(!libraryItems.length){ box.innerHTML='<div class="meta">无条目（检查路径/平台/日期过滤）</div>'; return; }
+      box.innerHTML=libraryItems.map(it=>{
+        const plat=it.platform||(it.platforms||[])[0]||'';
+        const bad=it.valid===false;
+        return `<div class="item ${bad?'bad':''}">
+          <h3>
+            <span class="pill ${esc(plat)}">${esc(PLAT_LABEL[plat]||plat)}</span>
+            <span class="pill ${bad?'bad':'ok'}">${bad?'缺素材':'可发'}</span>
+            ${esc(it.title||it.id)}
+          </h3>
+          <div class="meta">
+            <div>排期 <b style="color:var(--warn)">${esc(it.schedule_at||'-')}</b> · 期 ${esc(it.episode||'-')} · ${esc(it.series||'')}</div>
+            <div>图 ${it.images||0} · 视频 ${it.videos||0} · <code>${esc(it.folder_name||it.id||'')}</code></div>
+            <div>${esc(it.body_preview||'')}</div>
+            ${it.error?`<div style="color:#f87171">${esc(it.error)}</div>`:''}
+            <div class="tags">${(it.tags||[]).map(t=>'<span>#'+esc(t)+'</span>').join('')}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function scanLibrary(){
+      const path=document.getElementById('libPath').value.trim();
+      const plats=selectedPlatforms();
+      if(!plats.length) return toast('请至少勾选一个平台');
+      const q=new URLSearchParams();
+      if(path) q.set('path', path);
+      q.set('platforms', plats.join(','));
+      const df=document.getElementById('dateFrom').value; if(df) q.set('date_from', df);
+      const dt=document.getElementById('dateTo').value; if(dt) q.set('date_to', dt);
+      q.set('only_ready', document.getElementById('onlyReady').checked?'true':'false');
+      try{
+        const res=await j('/api/library?'+q.toString());
+        document.getElementById('libRoot').textContent=res.root;
+        renderSummary(res.summary);
+        renderItems(res.items||[]);
+        toast(`扫描完成：可发 ${(res.summary||{}).ready||0} / 共 ${(res.summary||{}).count||0}`);
+      }catch(e){ toast('扫描失败: '+e.message); }
+    }
+
+    function libBody(){
+      const path=document.getElementById('libPath').value.trim();
+      const platforms=selectedPlatforms();
+      if(!platforms.length) throw new Error('请至少勾选一个平台');
+      const accountKey=selectedDouyinAccount();
+      if(platforms.includes('douyin') && !accountKey){
+        throw new Error('请选择这批内容要发送到哪个抖音账号');
+      }
+      return {
+        path: path||null,
+        platforms,
+        date_from: document.getElementById('dateFrom').value||null,
+        date_to: document.getElementById('dateTo').value||null,
+        only_ready: document.getElementById('onlyReady').checked,
+        auto_publish: document.getElementById('autoPublish').checked,
+        account_key: accountKey,
+        use_native_schedule: true,
+      };
+    }
+
+    async function importLibrary(){
+      let body;
+      try{ body=libBody(); }catch(e){ return toast(e.message); }
+      try{
+        const res=await j('/api/import-path',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({
+            path: body.path,
+            platforms: body.platforms,
+            date_from: body.date_from,
+            date_to: body.date_to,
+            only_ready: body.only_ready,
+            copy: true,
+          })
+        });
+        document.getElementById('planPreview').textContent=res.tip+'\n'+JSON.stringify(res.summary||{},null,2);
+        toast(res.tip||'导入完成');
+        await loadPackages();
+      }catch(e){ toast('导入失败: '+e.message); }
+    }
+
+    async function scheduleLibrary(){
+      let body;
+      try{ body=libBody(); }catch(e){ return toast(e.message); }
+      const selected=body.account_key?accountMap[body.account_key]:null;
+      if(body.auto_publish && selected && !selected.identity_configured){
+        return toast('该账号还没有配置 identity_hint，不能自动发布');
+      }
+      if(body.auto_publish && !confirm(`确认由 ${selected?.label||'所选账号'} 自动点发布？浏览器模拟仍有平台风控风险。`)) return;
+      try{
+        const res=await j('/api/library/schedule',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(body)
+        });
+        const plan=res.plan||[];
+        document.getElementById('planPreview').innerHTML = plan.length
+          ? plan.map((row,i)=>`<div><span class="ok">#${i+1}</span> ${esc(row.title||row.package_id)} → <span class="when">${esc(row.schedule_at)}</span> · ${(row.platforms||[]).map(p=>PLAT_LABEL[p]||p).join('+')} · ${esc(accountMap[row.account_key]?.label||row.account_key||'-')} · jobs ${(row.jobs||[]).map(j=>'#'+j.job_id).join(',')}</div>`).join('')
+          : (res.tip||'无计划');
+        toast(res.tip||'排期完成');
+        await Promise.all([loadJobs(), loadPackages(), scanLibrary()]);
+      }catch(e){ toast('排期失败: '+e.message); }
+    }
+
+    async function loadPackages(){
+      const data=await j('/api/packages');
+      document.getElementById('inboxPath').textContent=data.inbox;
+      const pkgs=data.packages||[];
+      const box=document.getElementById('pkgList');
+      if(!pkgs.length){ box.innerHTML='<div class="meta">inbox 为空</div>'; return; }
+      box.innerHTML=pkgs.slice(0,30).map(p=>`<div class="meta" style="margin-bottom:8px"><b>${esc(p.title||p.id)}</b> · ${(p.platforms||[]).map(x=>PLAT_LABEL[x]||x).join(',')} · 图${p.images||0}/视${p.videos||0}<br><code>${esc(p.id)}</code></div>`).join('')
+        +(pkgs.length>30?`<div class="meta">…共 ${pkgs.length} 个</div>`:'');
+    }
+
+    async function loadJobs(){
+      const data=await j('/api/jobs');
+      const s=data.scheduler||{};
+      document.getElementById('schedBadge').className='badge'+(s.busy?' busy':'');
+      document.getElementById('schedText').textContent=s.busy?('执行中 · '+(s.message||'')):('调度 · '+(s.message||'idle'));
+      const body=document.getElementById('jobBody');
+      const jobs=data.jobs||[];
+      if(!jobs.length){ body.innerHTML='<tr><td colspan="7" class="meta">暂无任务</td></tr>'; return; }
+      body.innerHTML=jobs.map(job=>{
+        const can=job.status==='queued'||job.status==='scheduled';
+        const plat=job.platform;
+        return `<tr>
+          <td>${job.id}</td>
+          <td>${esc(job.package_id)}<div class="meta">${esc((job.title||'').slice(0,28))}</div></td>
+          <td><span class="pill ${esc(plat)}">${esc(PLAT_LABEL[plat]||plat)}</span><div class="meta">${esc(accountMap[job.account_key]?.label||job.account_key||'-')}</div></td>
+          <td class="st-${esc(job.status)}">${esc(job.status)}</td>
+          <td>${esc(job.schedule_at||'-')}</td>
+          <td>${job.auto_publish?'是':'否'}</td>
+          <td>${can?`<button class="danger" onclick="cancelJob(${job.id})">取消</button>`:(job.error?esc(String(job.error).slice(0,40)):'')}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function cancelJob(id){
+      if(!confirm('取消 #'+id+' ?')) return;
+      try{ await j('/api/jobs/'+id+'/cancel',{method:'POST'}); await loadJobs(); }
+      catch(e){ toast(e.message); }
+    }
+
+    async function boot(){
+      await loadHealth();
+      await loadJobs();
+      await loadPackages();
+      if(document.getElementById('libPath').value) await scanLibrary();
+    }
+    boot();
+    setInterval(()=>{ loadHealth().catch(()=>{}); loadJobs().catch(()=>{}); }, 5000);
+  </script>
+</body>
+</html>

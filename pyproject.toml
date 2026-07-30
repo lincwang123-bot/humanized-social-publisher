@@ -1,0 +1,8 @@
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["storage", "inbox", "outbox", "content"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]

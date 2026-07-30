@@ -1,0 +1,92 @@
+version: 1
+
+project:
+  name: my-social-publisher
+
+browser:
+  # 首次配置和排障建议保持有头模式
+  headless: false
+  slow_mo_ms: 80
+  viewport:
+    width: 1440
+    height: 900
+  locale: zh-CN
+  timezone_id: Asia/Shanghai
+  mode: profile
+  channel: null
+  launch_args: []
+  navigation_cooldown_sec: 8
+  max_refreshes_per_session: 2
+
+# 这些参数用于降低固定定时脚本的脆弱性，并让交互过程更易观察。
+# 它们不是反检测或风控绕过功能。
+human:
+  type_delay_ms: [45, 120]
+  pre_click_ms: [200, 600]
+  step_pause_ms: [400, 1200]
+  after_upload_ms: [1500, 3500]
+  between_jobs_sec: [180, 600]
+  mouse_wander: true
+  mouse_overshoot: true
+  read_scroll: true
+  text_input_mode: type
+  typo_rate: 0.0
+  realism: 0.7
+  randomness: 0.8
+
+safety:
+  # 首次接入任何账号时必须保持 true
+  require_manual_confirm: true
+  require_account_identity_match_for_auto: true
+  manual_confirm_timeout_sec: 600
+  publish_verification_timeout_sec: 900
+  max_posts_per_day: 2
+  max_posts_per_account_per_day: 2
+  max_posts_per_platform_per_day: 4
+  min_interval_minutes: 60
+  min_interval_between_accounts_minutes: 30
+  dedupe_window_hours: 72
+  quiet_hours_start: 0
+  quiet_hours_end: 7
+
+# 每个账号必须使用唯一 profile_dir。登录态仅保存在本地，禁止提交。
+accounts:
+  xhs_main:
+    platform: xhs
+    label: 我的小红书账号
+    identity_hint: ""
+    profile_dir: storage/profiles/xhs-main
+    home_url: https://creator.xiaohongshu.com/
+    publish_url: https://creator.xiaohongshu.com/publish/publish
+  douyin_main:
+    platform: douyin
+    label: 我的抖音账号
+    identity_hint: ""
+    profile_dir: storage/profiles/douyin-main
+    home_url: https://creator.douyin.com/
+    publish_url: https://creator.douyin.com/creator-micro/content/upload
+  channels_main:
+    platform: channels
+    label: 我的视频号账号
+    identity_hint: ""
+    profile_dir: storage/profiles/channels-main
+    home_url: https://channels.weixin.qq.com/
+    publish_url: https://channels.weixin.qq.com/platform/post/create
+
+schedules:
+  timezone: Asia/Shanghai
+  # 向导会让用户自定义，可填写一个或多个 HH:MM
+  default_slots: ["10:30"]
+
+ui:
+  host: 127.0.0.1
+  port: 8766
+
+paths:
+  inbox: inbox
+  published: outbox/published
+  failed: outbox/failed
+  data: storage/data
+  library: ""
+
+content_dir: content
