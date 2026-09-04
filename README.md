@@ -1,5 +1,7 @@
 # humanized-social-publisher
 
+> 联系方式 / Contact：X [@superwang](https://x.com/superwang) · Telegram [@lincwang](https://t.me/lincwang)
+
 一个本地运行、面向智能体配置的中文自媒体分发助手。它用可观察的浏览器流程，辅助完成小红书、抖音和视频号的素材上传、表单填写、定时队列与多账号切换。
 
 默认只把内容填好，最后一步由用户确认。项目不提供验证码绕过、指纹伪装或风控规避，也不承诺平台页面长期稳定。
